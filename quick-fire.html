@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IYAMAH - Quick Fire</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .quiz-box {
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .q-card {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .q-card.active {
+            display: block;
+        }
+
+        .q-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1DB954;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            text-align: left;
+        }
+
+        .opt-btn:hover {
+            background: #1DB954;
+            color: black;
+            font-weight: bold;
+        }
+
+        /* Final Appreciation Styling */
+        #finish-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+            padding: 40px 10px;
+        }
+
+        .appreciation-msg {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+
+        .bye-bold {
+            display: block;
+            font-size: 4rem;
+            font-weight: 900;
+            color: #1DB954;
+            text-transform: uppercase;
+            margin-top: 20px;
+            text-shadow: 0 0 20px rgba(29, 185, 84, 0.5);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="library-container" style="max-width: 500px;">
+        <h1 class="iyamah-title">QUICK FIRE</h1>
+        
+        <div class="quiz-box" id="quiz-box">
+            </div>
+
+        <div id="finish-screen">
+            <div class="appreciation-msg">
+                Thank you for Playing Iyamah.<br>
+                I love you and your girlfriends so much.
+                <span class="bye-bold">BYE!</span>
+            </div>
+            
+            <div class="footer-nav">
+                <a href="library.html" class="back-link">← Back to Library</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "If your girl listens to 'Iyamah', what do you think will happen?", a: ["Leave you", "Dance skelewu", "Suck my korokpon", "Do summersault", "Love you more"] },
+            { q: "How many more times will you listen to Iyamah?", a: ["50", "3", "On repeat forever", "Whenever I'm horny", "When I'm sad"] },
+            { q: "Is Iyamah the greatest highlife album you heard in your life?", a: ["walahi talahi", "Seems true", "Up there but no", "Just maybe", "Hmm probably"] },
+            { q: "How was the past few minutes of your life listening to Iyamah?", a: ["Blessed", "Crazy", "Funny", "Electrifying", "Surprising"] },
+            { q: "Do you know that Iyamah was created in less than 24 hours?", a: ["You No Fit Lie For Me", "Obviously", "Not even possible", "Would never have thought that", "I don't care g"] },
+            { q: "What is your relationship with Iyamah?", a: ["just a fan", "My king", "My girlfriend real man", "my sister's bf", "My alpha and omega"] },
+            { q: "Have you eaten today or Iyamah fed you good?", a: ["E no fit belleful me", "oboy hunger wan wound me", "Iyamah overfed skiddians", "Lol", "Dey play"] },
+            { q: "Without checking back, what is the 4th track on Iyamah?", a: ["ADupe", "Know", "Oyiii", "Skiddo", "Come back"] },
+            { q: "Can you try saying 'Iyamah' without your lips touching? Try:", a: ["Done?"] },
+            { q: "And yes, that's how my life is without your serious girlfriend... E no jus make sense 😄", a: ["Finish"] }
+        ];
+
+        let currentStep = 0;
+        const quizBox = document.getElementById('quiz-box');
+        const finishScreen = document.getElementById('finish-screen');
+
+        function showQuestion(index) {
+            quizBox.innerHTML = '';
+            
+            if (index >= quizData.length) {
+                quizBox.style.display = 'none';
+                finishScreen.style.display = 'block';
+                return;
+            }
+
+            const data = quizData[index];
+            const card = document.createElement('div');
+            card.className = 'q-card active';
+            
+            let optionsHTML = '';
+            data.a.forEach(option => {
+                optionsHTML += `<button class="opt-btn" onclick="nextQuestion()">${option}</button>`;
+            });
+
+            card.innerHTML = `
+                <div class="q-text">${index + 1}. ${data.q}</div>
+                <div class="options-grid">${optionsHTML}</div>
+            `;
+            
+            quizBox.appendChild(card);
+        }
+
+        function nextQuestion() {
+            currentStep++;
+            showQuestion(currentStep);
+        }
+
+        showQuestion(0);
+    </script>
+</body>
+</html>

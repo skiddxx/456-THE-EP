@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EJIME - Ranking</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* UPDATED HIGH-VIBRANCY PURPLE & DEEP CONTRAST THEME */
+        :root {
+            --ejime-purple: #9B59B6;
+            --ejime-purple-glow: #bd7cd8;
+            --ejime-dark-panel: rgba(20, 12, 28, 0.65);
+            --ejime-slot-bg: rgba(155, 89, 182, 0.08);
+            --ejime-slot-border: rgba(155, 89, 182, 0.35);
+        }
+
+        body {
+            background-color: #0d0714; /* Deepened base background for extreme contrast */
+        }
+
+        .library-container {
+            background: rgba(18, 10, 26, 0.8);
+            border: 1px solid rgba(155, 89, 182, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 30px rgba(155, 89, 182, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .vote-wrapper { display: flex; gap: 20px; margin-top: 20px; align-items: flex-start; }
+        
+        .song-bank { 
+            flex: 1; 
+            background: var(--ejime-dark-panel); 
+            padding: 15px; 
+            border-radius: 15px; 
+            min-height: 460px; 
+            border: 1px solid rgba(155, 89, 182, 0.2); 
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+        }
+        
+        .drag-item {
+            background: linear-gradient(135deg, var(--ejime-purple), #8e44ad); 
+            color: white; 
+            padding: 12px; 
+            margin-bottom: 10px; 
+            border-radius: 6px; 
+            cursor: grab; 
+            font-weight: bold; 
+            text-align: center; 
+            font-size: 0.85rem;
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            user-select: none; /* Prevents text selection during double-tap */
+        }
+
+        .drag-item:active { cursor: grabbing; transform: scale(0.95); }
+        .drag-item:hover { 
+            background: linear-gradient(135deg, #a66bbe, var(--ejime-purple));
+            box-shadow: 0 6px 15px rgba(155, 89, 182, 0.4);
+        }
+
+        .rank-slots { flex: 1; }
+        .empty-slot {
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            background: var(--ejime-slot-bg);
+            border: 2px dashed var(--ejime-slot-border); 
+            padding: 8px; 
+            margin-bottom: 10px;
+            border-radius: 10px; 
+            min-height: 50px; 
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        .slot-number { 
+            color: var(--ejime-purple-glow); 
+            font-weight: bold; 
+            width: 25px; 
+            font-size: 1.1rem; 
+            padding-left: 5px; 
+            text-shadow: 0 0 8px rgba(189, 124, 216, 0.3);
+        }
+
+        .lyric-section {
+            margin-top: 30px; padding: 20px;
+            background: rgba(10, 5, 15, 0.5);
+            border: 1px solid rgba(155, 89, 182, 0.4);
+            border-radius: 15px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .lyric-label {
+            color: var(--ejime-purple-glow); font-size: 0.8rem;
+            font-weight: bold; text-transform: uppercase;
+            margin-bottom: 10px; display: block;
+            letter-spacing: 1px;
+        }
+
+        #fav-lyric {
+            width: 100%; height: 100px;
+            background: rgba(0,0,0,0.4); border: 1px solid rgba(155, 89, 182, 0.25);
+            border-radius: 8px; color: #f5f0fa; padding: 12px;
+            font-family: inherit; resize: none; box-sizing: border-box;
+        }
+
+        .btn-container { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366, #1ebd58); 
+            color: white !important; border: none;
+            width: 100%; padding: 15px; text-decoration: none; font-weight: 800;
+            border-radius: 4px; text-transform: uppercase; letter-spacing: 1px;
+            text-align: center; transition: 0.3s; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.2);
+        }
+        
+        .whatsapp-btn:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+        }
+
+        .reset-btn {
+            background: transparent; color: #c084fc; border: 1px solid rgba(155, 89, 182, 0.5);
+            width: 100%; padding: 10px; font-weight: 600; border-radius: 4px;
+            cursor: pointer; text-transform: uppercase; font-size: 0.75rem;
+            transition: 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background: rgba(155, 89, 182, 0.1);
+            color: white;
+            border-color: var(--ejime-purple);
+        }
+
+        .hint-text {
+            font-size: 0.7rem; color: #a29bac; margin-top: 5px; font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .vote-wrapper { flex-direction: column; }
+            .song-bank, .rank-slots { width: 100%; min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="library-container" style="max-width: 750px; margin: 0 auto;">
+        <h1 class="album-title" style="font-size: 3rem; color: #9B59B6; text-shadow: 0 0 20px rgba(155, 89, 182, 0.55); text-align: center; margin-bottom: 5px;">RANKING</h1>
+        <p class="ski-subtitle" style="color: white; opacity: 0.9; text-align: center; font-weight: 600; letter-spacing: 2px;">YOUR TOP 6 EXPRESSIONS</p>
+
+        <div class="vote-wrapper">
+            <div class="song-bank" id="pool" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <p style="color: #9B59B6; font-size: 0.75rem; margin-bottom: 5px; font-weight: bold; letter-spacing: 1px;">AVAILABLE TRACKS</p>
+                <p class="hint-text">Drag or double-tap to rank</p>
+                <br>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="s1">BILLI 4 BILLI</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="s2">CAST (Ft. Chief Cy)</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="s3">DELIAH</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="s4">DIANA</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="s5">GOAT</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="s6">MATRIMONY</div>
+            </div>
+
+            <div class="rank-slots" id="rank-slots-container">
+                <div class="empty-slot" ondrop="drop(event)" ondragover="allowDrop(event)"><span class="slot-number">1</span></div>
+                <div class="empty-slot" ondrop="drop(event)" ondragover="allowDrop(event)"><span class="slot-number">2</span></div>
+                <div class="empty-slot" ondrop="drop(event)" ondragover="allowDrop(event)"><span class="slot-number">3</span></div>
+                <div class="empty-slot" ondrop="drop(event)" ondragover="allowDrop(event)"><span class="slot-number">4</span></div>
+                <div class="empty-slot" ondrop="drop(event)" ondragover="allowDrop(event)"><span class="slot-number">5</span></div>
+                <div class="empty-slot" ondrop="drop(event)" ondragover="allowDrop(event)"><span class="slot-number">6</span></div>
+            </div>
+        </div>
+
+        <div class="lyric-section">
+            <label class="lyric-label">Your Favorite Lyric From the Album</label>
+            <textarea id="fav-lyric" placeholder="Input the lyrics that moved you and send..."></textarea>
+        </div>
+
+        <div class="btn-container">
+            <button onclick="sendWhatsAppRanking()" class="whatsapp-btn">
+                SEND MY EXPRESSION TO EJIME 💬
+            </button>
+            <button onclick="resetRanking()" class="reset-btn">
+                Clear My Slots
+            </button>
+        </div>
+
+        <div class="footer-nav" style="margin-top: 20px; text-align: center;">
+            <a href="library.html" class="back-link" style="color: #9B59B6; text-decoration: none; font-weight: bold;">← Back to Music</a>
+        </div>
+    </div>
+
+    <script>
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        
+        function drop(ev) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            var draggedElement = document.getElementById(data);
+            
+            if (ev.target.classList.contains('empty-slot') && ev.target.children.length < 2) {
+                moveToSlot(draggedElement, ev.target);
+            } else if (ev.target.id === "pool" || ev.target.closest('.song-bank')) {
+                moveToPool(draggedElement);
+            }
+        }
+
+        function moveToSlot(element, slot) {
+            slot.appendChild(element);
+            slot.style.border = "2px solid #9B59B6";
+            slot.style.background = "rgba(155, 89, 182, 0.22)";
+        }
+
+        function moveToPool(element) {
+            const pool = document.getElementById('pool');
+            const oldSlot = element.parentElement;
+            pool.appendChild(element);
+            
+            if (oldSlot && oldSlot.classList.contains('empty-slot')) {
+                oldSlot.style.border = "2px dashed var(--ejime-slot-border)";
+                oldSlot.style.background = "var(--ejime-slot-bg)";
+            }
+        }
+
+        // Double Click / Double Tap Support for Track shifting
+        document.querySelectorAll('.drag-item').forEach(item => {
+            item.addEventListener('dblclick', function() {
+                if (this.parentElement.id === 'pool') {
+                    const slots = document.querySelectorAll('.empty-slot');
+                    for (let slot of slots) {
+                        if (slot.children.length < 2) {
+                            moveToSlot(this, slot);
+                            break;
+                        }
+                    }
+                } else {
+                    moveToPool(this);
+                }
+            });
+        });
+
+        function resetRanking() {
+            const items = document.querySelectorAll('.drag-item');
+            items.forEach(item => moveToPool(item));
+            document.getElementById('fav-lyric').value = "";
+        }
+
+        function sendWhatsAppRanking() {
+            const myNumber = "2348026666880"; 
+            const slots = document.querySelectorAll('.empty-slot');
+            const lyric = document.getElementById('fav-lyric').value;
+            
+            let rankingMessage = "Yo EJIME! Every Jam is an Expression. Here is how I ranked the project:%0A%0A";
+            let hasSongs = false;
+
+            slots.forEach((slot, index) => {
+                const songItem = slot.querySelector('.drag-item');
+                if (songItem) {
+                    hasSongs = true;
+                    rankingMessage += `${index + 1}. ${songItem.innerText}%0A`;
+                }
+            });
+
+            if (!hasSongs) {
+                alert("Rank your expressions before sending!");
+                return;
+            }
+
+            if (lyric.trim() !== "") {
+                rankingMessage += `%0A🔥 MY FAVORITE LYRIC:%0A"${lyric}"%0A`;
+            }
+
+            rankingMessage += "%0AThe vision has evolved! 💜";
+            window.open(`https://wa.me/${myNumber}?text=${rankingMessage}`, '_blank');
+        }
+    </script>
+</body>
+</html>
